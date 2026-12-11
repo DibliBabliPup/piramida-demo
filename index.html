@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#160730">
-<title>Пирамида — Попкорн</title>
+<title>Пирамида — меню</title>
 <style>
 @font-face{font-family:Unbounded;src:url(fonts/Unbounded-SemiBold.ttf) format('truetype');font-weight:600;font-display:block}
 @font-face{font-family:Onest;src:url(fonts/Onest-Medium.ttf) format('truetype');font-weight:500;font-display:block}
@@ -13,6 +13,9 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:#0e0420}
 body{display:grid;place-items:center}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+
+/* ---------- единая сцена 16:9 ---------- */
 .stage{
   position:relative;
   width:min(100vw,177.7778vh);
@@ -25,7 +28,6 @@ body{display:grid;place-items:center}
   color:#fff;
   font-family:Onest,sans-serif;
 }
-/* subtle dotted texture */
 .stage::before{
   content:"";position:absolute;inset:0;pointer-events:none;
   background-image:radial-gradient(rgba(255,255,255,.055) .09cqw, transparent .11cqw);
@@ -34,75 +36,124 @@ body{display:grid;place-items:center}
   -webkit-mask-image:radial-gradient(ellipse 80% 80% at 50% 50%, #000 30%, transparent 100%);
 }
 .geo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-
-/* ---------- left: video ---------- */
-.hero{position:absolute;left:0;top:0;width:49.2cqw;height:100cqh;overflow:hidden}
 .halo{
-  position:absolute;left:50%;top:56%;width:44cqw;height:70cqh;
+  position:absolute;left:24.6cqw;top:56cqh;width:44cqw;height:70cqh;
   transform:translate(-50%,-50%);
   background:radial-gradient(ellipse at center, rgba(255,196,70,.34) 0%, rgba(255,170,40,.14) 38%, rgba(255,150,30,0) 70%);
   animation:breathe 6.5s ease-in-out infinite;
   pointer-events:none;
 }
 @keyframes breathe{0%,100%{opacity:.7;transform:translate(-50%,-50%) scale(.96)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}}
+.floor{
+  position:absolute;left:24.6cqw;bottom:-2.2cqh;width:40cqw;height:6cqh;transform:translateX(-50%);
+  background:radial-gradient(ellipse at center, rgba(255,200,80,.30) 0%, rgba(255,190,60,.10) 45%, rgba(255,190,60,0) 72%);
+  pointer-events:none;
+}
+.dust{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+
+/* ---------- экраны ---------- */
+.screen{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
+.screen.on{opacity:1;visibility:visible;transition:opacity .45s ease,visibility 0s}
+.screen:not(.on) *{animation:none!important}
+
+/* левая часть: товар */
+.hero{position:absolute;left:0;top:0;width:49.2cqw;height:100cqh;overflow:hidden}
+.prod{
+  position:absolute;left:23.5cqw;bottom:10.5cqh;transform:translateX(-50%);
+  display:flex;align-items:flex-end;justify-content:center;
+}
+.prod img{display:block;filter:drop-shadow(0 1.2cqh 1.6cqh rgba(8,0,24,.45))}
+.plinth{
+  position:absolute;left:23.5cqw;bottom:8.2cqh;width:44cqw;height:5cqh;transform:translateX(-50%);
+  background:radial-gradient(ellipse at center, rgba(255,205,90,.34) 0%, rgba(255,190,60,.12) 48%, rgba(255,190,60,0) 74%);
+  pointer-events:none;
+}
 .hero video{
   position:absolute;left:50%;top:0;height:100%;width:auto;transform:translateX(-50%);
   display:block;
   -webkit-mask-image:linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%);
   mask-image:linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%);
 }
-.floor{
-  position:absolute;left:50%;bottom:-2.2cqh;width:40cqw;height:6cqh;transform:translateX(-50%);
-  background:radial-gradient(ellipse at center, rgba(255,200,80,.30) 0%, rgba(255,190,60,.10) 45%, rgba(255,190,60,0) 72%);
-  pointer-events:none;
-}
-.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.s1 .prod img{width:47cqw;height:auto;margin-bottom:6cqh}
+.s3 .prod img{width:45cqw;height:auto;margin-bottom:5cqh}
+.s4 .prod{gap:.5cqw}
+.s4 .prod img.b{height:51cqh;width:auto}
+.s4 .prod img.c{height:47cqh;width:auto}
+.s5 .prod{left:21.5cqw}
+.s5 .prod img{width:35cqw;height:auto;margin-bottom:4cqh}
 
-/* ---------- right: content ---------- */
+/* правая часть: меню */
 .panel{
-  position:absolute;left:50.2cqw;right:4.2cqw;top:0;height:100cqh;
+  position:absolute;left:50.2cqw;right:4.2cqw;top:4cqh;bottom:10.5cqh;
   display:flex;flex-direction:column;justify-content:center;
-  padding:4cqh 0 4.5cqh;
 }
-.kicker{display:flex;align-items:center;gap:1.1cqw;height:2.4cqh}
-.kicker span{font:700 1.45cqw/1 Onest;letter-spacing:.38cqw;color:#ffd02e;white-space:nowrap;text-shadow:0 0 .8cqw rgba(255,200,40,.45)}
-.kicker i{flex:1;height:.12cqw;background:linear-gradient(90deg,rgba(255,208,46,.0),rgba(255,208,46,.75))}
-.kicker i.r{background:linear-gradient(90deg,rgba(255,208,46,.75),rgba(255,208,46,0))}
-.kicker svg{width:1.7cqw;height:1.5cqw;flex:none}
+.s5 .panel{left:42cqw}
 h1{
   position:relative;display:inline-block;align-self:flex-start;
-  margin-top:1.6cqh;
-  font:600 6.3cqw/1 Unbounded,sans-serif;letter-spacing:.05cqw;
+  font:600 6.3cqw/1 Unbounded,sans-serif;letter-spacing:.05cqw;white-space:nowrap;
   background:linear-gradient(180deg,#fff3a3 0%,#ffd02e 50%,#ffab00 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 .25cqw .9cqw rgba(255,170,0,.28));
 }
-.prices{display:grid;gap:1.5cqh;margin-top:3.4cqh}
-.price{
+.s3 h1{font-size:4.1cqw}
+.s5 h1{font-size:4.3cqw;line-height:1.08}
+.titlerow{display:flex;align-items:center;gap:2cqw}
+.badge{
+  display:grid;place-items:center;
+  width:5.2cqw;height:5.2cqw;border-radius:50%;
+  font:700 2.1cqw/1 Onest;color:#ffd02e;letter-spacing:.02cqw;
+  background:radial-gradient(circle at 35% 30%, #a2173d 0%, #6a0c29 70%);
+  border:.2cqw solid #ffd02e;
+  box-shadow:0 0 1.1cqw rgba(255,196,50,.35), inset 0 0 .8cqw rgba(0,0,0,.35);
+}
+.list{display:grid;gap:var(--g,1.3cqh);margin-top:var(--mt,3cqh)}
+.plate{
   position:relative;overflow:hidden;
-  display:grid;grid-template-columns:1fr auto;align-items:center;
-  height:9.6cqh;padding:0 2.4cqw 0 2.6cqw;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:1.2cqw;
+  height:var(--ph,9cqh);padding:0 2.4cqw 0 2.6cqw;
   border-radius:1.3cqw;
   background:linear-gradient(180deg,rgba(46,18,100,.92),rgba(27,9,66,.94));
   border:.14cqw solid rgba(255,208,46,.72);
   box-shadow:0 0 1.1cqw rgba(255,196,50,.22), inset 0 0 1.6cqw rgba(120,60,220,.25);
 }
-.price .v{font:600 2.75cqw/1 Onest;color:#fff;letter-spacing:.02cqw}
-.price .p{font:700 3.15cqw/1 Onest;color:#ffd02e;letter-spacing:.02cqw;text-shadow:0 0 .8cqw rgba(255,190,30,.45);font-variant-numeric:tabular-nums}
-.flab{margin-top:3.6cqh;font:600 1.4cqw/1 Onest;letter-spacing:.36cqw;color:rgba(255,255,255,.80)}
-.flavors{display:grid;grid-template-columns:repeat(2,1fr);gap:1.4cqh 1.1cqw;margin-top:1.8cqh}
+.plate .n{font:600 var(--fs,2.75cqw)/1.05 Onest;color:#fff;letter-spacing:.02cqw;white-space:nowrap}
+.plate .p{font:700 var(--fp,3.15cqw)/1 Onest;color:#ffd02e;letter-spacing:.02cqw;text-shadow:0 0 .8cqw rgba(255,190,30,.45);font-variant-numeric:tabular-nums;white-space:nowrap}
+.plate .n.sm{font-size:calc(var(--fs,2.75cqw)*.53)}
+.grp{font:600 2.1cqw/1 Onest;color:#ffd02e;letter-spacing:.04cqw;margin-top:3.2cqh;padding-bottom:1.2cqh;border-bottom:.12cqw solid rgba(255,208,46,.35);text-shadow:0 0 .8cqw rgba(255,200,40,.3)}
+.grp:first-of-type{margin-top:3cqh}
+.grp+.list{margin-top:1.5cqh}
+
+/* экран 1 */
+.s1 .plate{--ph:11cqh;--fs:3cqw;--fp:3.4cqw}
+.s1 .list{--g:1.5cqh}
+/* экран 2 */
+.s2 .plate{--ph:8.6cqh;--fs:2.75cqw;--fp:3.15cqw}
+.s2 .list{--mt:3.2cqh}
+.flab{margin-top:3.4cqh;font:600 1.4cqw/1 Onest;letter-spacing:.36cqw;color:rgba(255,255,255,.80)}
+.flavors{display:grid;grid-template-columns:repeat(2,1fr);gap:1.3cqh 1.1cqw;margin-top:1.6cqh}
 .chip{
   display:flex;align-items:center;gap:1cqw;
-  height:6.6cqh;padding:0 1.2cqw;
-  border-radius:3.1cqh;
+  height:6cqh;padding:0 1.6cqw;
+  border-radius:3cqh;
   border:.13cqw solid rgba(255,208,46,.42);
   background:linear-gradient(180deg,rgba(42,16,92,.9),rgba(24,8,58,.92));
   box-shadow:0 0 .7cqw rgba(255,196,50,.10);
-  font:600 1.7cqw/1 Onest;color:#fff;white-space:nowrap;padding:0 1.6cqw;
+  font:600 1.7cqw/1 Onest;color:#fff;white-space:nowrap;
 }
 .chip u{width:1.05cqw;height:1.05cqw;border-radius:50%;background:var(--c);box-shadow:0 0 .6cqw var(--c);flex:none}
+/* экран 3 */
+.s3 .plate{--ph:7.9cqh;--fs:2.3cqw;--fp:2.6cqw}
+.s3 .list{--g:1.2cqh;--mt:2.6cqh}
+/* экран 4 */
+.s4 .plate{--ph:10cqh;--fs:2.7cqw;--fp:3.1cqw}
+.s4 .list{--g:1.5cqh;--mt:3.4cqh}
+/* экран 5 */
+.s5 .plate{--ph:7.4cqh;--fs:1.4cqw;--fp:1.75cqw;padding:0 1.2cqw 0 1.4cqw;column-gap:1cqw;border-radius:1cqw}
+.s5 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2cqh 1.1cqw;margin-top:1.4cqh}
+.s5 .grp{font-size:1.75cqw;margin-top:2.2cqh;padding-bottom:.9cqh}
+.s5 .grp:first-of-type{margin-top:2.4cqh}
 
-/* light sweep */
+/* блик */
 .sweep{position:relative}
 .sweep::after{
   content:"";position:absolute;top:-20%;bottom:-20%;left:-40%;width:26%;
@@ -112,7 +163,6 @@ h1{
   animation-delay:var(--d,0s);
   pointer-events:none;
 }
-h1.sweep{overflow:visible}
 h1.sweep::after{
   background:linear-gradient(105deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.75) 50%,rgba(255,255,255,0) 100%);
   -webkit-background-clip:text;background-clip:text;
@@ -120,10 +170,47 @@ h1.sweep::after{
 }
 @keyframes sweep{0%{left:-40%}22%{left:120%}100%{left:120%}}
 @media (prefers-reduced-motion:reduce){.halo,.sweep::after{animation:none}}
+
+/* ---------- демо-переключалка ---------- */
+.dock{
+  position:absolute;left:50%;bottom:1.4cqh;transform:translateX(-50%);
+  z-index:30;display:flex;align-items:center;gap:.3cqw;
+  padding:.4cqw .5cqw;border-radius:99cqw;
+  background:rgba(14,5,34,.72);
+  -webkit-backdrop-filter:blur(.8cqw);backdrop-filter:blur(.8cqw);
+  border:.11cqw solid rgba(255,208,46,.55);
+  box-shadow:0 .4cqw 1.6cqw rgba(0,0,0,.45);
+  transition:opacity .3s ease;
+}
+.dock.off{opacity:0;pointer-events:none}
+.tab{
+  font:600 .92cqw/1 Onest;letter-spacing:.01cqw;color:rgba(255,255,255,.80);
+  padding:.7cqw 1.05cqw;border-radius:99cqw;white-space:nowrap;
+  transition:background .2s,color .2s;
+}
+.tab:hover{background:rgba(255,208,46,.14);color:#fff}
+.tab.on{color:#21093f;background:linear-gradient(180deg,#ffe35c,#ffc21a);font-weight:700}
+.dock .sep{width:.1cqw;height:1.5cqw;background:rgba(255,208,46,.35);margin:0 .25cqw}
+.hide{
+  width:2.1cqw;height:2.1cqw;border-radius:50%;
+  font:500 1.35cqw/1 Onest;color:rgba(255,255,255,.8);
+  display:grid;place-items:center;
+}
+.hide:hover{background:rgba(255,208,46,.14);color:#fff}
+.reveal{
+  position:absolute;left:50%;bottom:1.4cqh;transform:translateX(-50%);z-index:29;
+  width:3cqw;height:2cqw;border-radius:99cqw;opacity:0;
+  background:rgba(14,5,34,.6);border:.1cqw solid rgba(255,208,46,.5);
+  transition:opacity .25s;
+}
+.reveal:hover,.reveal:focus-visible{opacity:.85}
+.reveal::after{content:"";position:absolute;left:50%;top:50%;width:1cqw;height:.14cqw;margin:-.07cqw 0 0 -.5cqw;background:#ffd02e;box-shadow:0 -.35cqw 0 #ffd02e,0 .35cqw 0 #ffd02e}
+.reveal{display:none}
+.dock.off ~ .reveal{display:block}
 </style>
 </head>
 <body>
-<div class="stage">
+<div class="stage" id="stage">
   <svg class="geo" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
     <defs>
       <linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe45e" stop-opacity=".0"/><stop offset=".35" stop-color="#ffd84a" stop-opacity=".55"/><stop offset="1" stop-color="#ffa800" stop-opacity=".15"/></linearGradient>
@@ -137,50 +224,171 @@ h1.sweep::after{
       <path d="M880,800 h44 M902,778 v44"/>
     </g>
   </svg>
+  <div class="halo"></div>
+  <div class="floor"></div>
 
-  <div class="hero">
-    <div class="halo"></div>
-    <video id="v" src="media/popkorn.mp4?v=3" poster="media/popkorn_poster.jpg?v=3" autoplay loop muted playsinline preload="auto"></video>
-    <div class="floor"></div>
-  </div>
+  <!-- 1. НАПИТКИ -->
+  <section class="screen s1" data-n="1">
+    <div class="hero"><div class="plinth"></div><div class="prod"><img src="assets/drinks_chinese.webp" alt=""></div></div>
+    <div class="panel">
+      <h1 class="sweep" style="--d:0s">НАПИТКИ</h1>
+      <div class="grp">Кола · Пепси · Фанта · Спрайт</div>
+      <div class="list">
+        <div class="plate sweep" style="--d:.5s"><span class="n">0,3 л</span><span class="p">150 ₽</span></div>
+        <div class="plate sweep" style="--d:.8s"><span class="n">0,5 л</span><span class="p">200 ₽</span></div>
+      </div>
+      <div class="grp">Кола в стакане</div>
+      <div class="list">
+        <div class="plate sweep" style="--d:1.1s"><span class="n">0,5 л</span><span class="p">190 ₽</span></div>
+        <div class="plate sweep" style="--d:1.4s"><span class="n">0,8 л</span><span class="p">230 ₽</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. ПОПКОРН -->
+  <section class="screen s2" data-n="2">
+    <div class="hero"><video id="v" src="media/popkorn.mp4?v=3" poster="media/popkorn_poster.jpg?v=3" loop muted playsinline preload="auto"></video></div>
+    <div class="panel">
+      <h1 class="sweep" style="--d:0s">ПОПКОРН</h1>
+      <div class="list">
+        <div class="plate sweep" style="--d:.6s"><span class="n">1 л</span><span class="p">400 ₽</span></div>
+        <div class="plate sweep" style="--d:.9s"><span class="n">1,5 л</span><span class="p">450 ₽</span></div>
+        <div class="plate sweep" style="--d:1.2s"><span class="n">3 л</span><span class="p">650 ₽</span></div>
+        <div class="plate sweep" style="--d:1.5s"><span class="n">6 л</span><span class="p">800 ₽</span></div>
+      </div>
+      <div class="flab">ВКУСЫ</div>
+      <div class="flavors">
+        <div class="chip" style="--c:#e8e2ff"><u></u>Солёный</div>
+        <div class="chip" style="--c:#ff9ec8"><u></u>Сладкий</div>
+        <div class="chip" style="--c:#ff9a2e"><u></u>Карамельный</div>
+        <div class="chip" style="--c:#ffd02e"><u></u>Сырный</div>
+        <div class="chip" style="--c:#ff7a1a"><u></u>Апельсиновый</div>
+        <div class="chip" style="--c:#f3e46a"><u></u>Карамельно-банановый</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. НАЧОС И СНЕКИ -->
+  <section class="screen s3" data-n="3">
+    <div class="hero"><div class="plinth"></div><div class="prod"><img src="assets/nachos_snacks.webp" alt=""></div></div>
+    <div class="panel">
+      <h1 class="sweep" style="--d:0s">НАЧОС И СНЕКИ</h1>
+      <div class="list">
+        <div class="plate sweep" style="--d:.4s"><span class="n">Начос</span><span class="p">300 ₽</span></div>
+        <div class="plate sweep" style="--d:.55s"><span class="n">Начос ×2</span><span class="p">370 ₽</span></div>
+        <div class="plate sweep" style="--d:.7s"><span class="n">Соус для начос</span><span class="p">150 ₽</span></div>
+        <div class="plate sweep" style="--d:.85s"><span class="n">Лейс 70 г</span><span class="p">240 ₽</span></div>
+        <div class="plate sweep" style="--d:1s"><span class="n">Лейс 105 г</span><span class="p">330 ₽</span></div>
+        <div class="plate sweep" style="--d:1.15s"><span class="n">Читос 50 г</span><span class="p">160 ₽</span></div>
+        <div class="plate sweep" style="--d:1.3s"><span class="n">Арахис в ассортименте</span><span class="p">260 ₽</span></div>
+        <div class="plate sweep" style="--d:1.45s"><span class="n">Шоколад в ассортименте</span><span class="p">120 ₽</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. ПИВО -->
+  <section class="screen s4" data-n="4">
+    <div class="hero"><div class="plinth"></div><div class="prod">
+      <img class="c" src="assets/beer_01_bud_blue_can.webp" alt="">
+      <img class="b" src="assets/beer_02_kozel_gold_bottle.webp" alt="">
+      <img class="b" src="assets/beer_03_hoegaarden_cherry_bottle.webp" alt="">
+      <img class="b" src="assets/beer_04_hoegaarden_grapefruit_bottle.webp" alt="">
+      <img class="c" src="assets/beer_05_na_green_can.webp" alt="">
+    </div></div>
+    <div class="panel">
+      <div class="titlerow"><h1 class="sweep" style="--d:0s">ПИВО</h1><span class="badge">18+</span></div>
+      <div class="list">
+        <div class="plate sweep" style="--d:.5s"><span class="n">Бад Лайт 0,44 л</span><span class="p">300 ₽</span></div>
+        <div class="plate sweep" style="--d:.75s"><span class="n">Козел светлое</span><span class="p">300 ₽</span></div>
+        <div class="plate sweep" style="--d:1s"><span class="n">Хугарден Вишня</span><span class="p">300 ₽</span></div>
+        <div class="plate sweep" style="--d:1.25s"><span class="n">Хугарден Грейпфрут</span><span class="p">300 ₽</span></div>
+        <div class="plate sweep" style="--d:1.5s"><span class="n sm">Пиво безалкогольное в ассортименте</span><span class="p">250 ₽</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. ВОДА, СОКИ И ЭНЕРГЕТИКИ -->
+  <section class="screen s5" data-n="5">
+    <div class="hero"><div class="plinth"></div><div class="prod"><img src="assets/water_juice_energy.webp" alt=""></div></div>
+    <div class="panel">
+      <h1 class="sweep" style="--d:0s">ВОДА, СОКИ<br>И ЭНЕРГЕТИКИ</h1>
+      <div class="grp">Вода 0,5 л</div>
+      <div class="grid">
+        <div class="plate sweep" style="--d:.4s"><span class="n">Аква Минерале</span><span class="p">150 ₽</span></div>
+        <div class="plate sweep" style="--d:.55s"><span class="n">Малки</span><span class="p">140 ₽</span></div>
+        <div class="plate sweep" style="--d:.7s"><span class="n">Фреш</span><span class="p">170 ₽</span></div>
+        <div class="plate sweep" style="--d:.85s"><span class="n">Актив</span><span class="p">170 ₽</span></div>
+      </div>
+      <div class="grp">Соки, морсы и чай</div>
+      <div class="grid">
+        <div class="plate sweep" style="--d:1s"><span class="n">Сок 0,2 л</span><span class="p">130 ₽</span></div>
+        <div class="plate sweep" style="--d:1.15s"><span class="n">Морс 0,5 л</span><span class="p">190 ₽</span></div>
+        <div class="plate sweep" style="--d:1.3s"><span class="n">Палпи</span><span class="p">190 ₽</span></div>
+        <div class="plate sweep" style="--d:1.45s"><span class="n">Чай Липтон</span><span class="p">210 ₽</span></div>
+      </div>
+      <div class="grp">Энергетические напитки</div>
+      <div class="grid">
+        <div class="plate sweep" style="--d:1.6s"><span class="n">Энергия Вольта</span><span class="p">240 ₽</span></div>
+        <div class="plate sweep" style="--d:1.75s"><span class="n">Адреналин Раш 0,25 л</span><span class="p">210 ₽</span></div>
+        <div class="plate sweep" style="--d:1.9s"><span class="n">Адреналин Раш 0,449 л</span><span class="p">330 ₽</span></div>
+      </div>
+    </div>
+  </section>
+
   <canvas class="dust" id="dust"></canvas>
 
-  <div class="panel">
-    <div class="kicker">
-      <i></i>
-      <svg viewBox="0 0 34 30"><path d="M17 2 L32 28 L2 28Z" fill="none" stroke="#ffc61a" stroke-width="3" stroke-linejoin="round"/><path d="M17 12 L24 25 L10 25Z" fill="#ffc61a"/></svg>
-      <span>КИНОБАР • ПИРАМИДА</span>
-      <svg viewBox="0 0 34 30"><path d="M17 2 L32 28 L2 28Z" fill="none" stroke="#ffc61a" stroke-width="3" stroke-linejoin="round"/><path d="M17 12 L24 25 L10 25Z" fill="#ffc61a"/></svg>
-      <i class="r"></i>
-    </div>
-    <h1 class="sweep" style="--d:0s">ПОПКОРН</h1>
-
-    <div class="prices">
-      <div class="price sweep" style="--d:.6s"><span class="v">1 л</span><span class="p">400 ₽</span></div>
-      <div class="price sweep" style="--d:.9s"><span class="v">1,5 л</span><span class="p">450 ₽</span></div>
-      <div class="price sweep" style="--d:1.2s"><span class="v">3 л</span><span class="p">650 ₽</span></div>
-      <div class="price sweep" style="--d:1.5s"><span class="v">6 л</span><span class="p">800 ₽</span></div>
-    </div>
-
-    <div class="flab">ВКУСЫ</div>
-    <div class="flavors">
-      <div class="chip" style="--c:#e8e2ff"><u></u>Солёный</div>
-      <div class="chip" style="--c:#ff9ec8"><u></u>Сладкий</div>
-      <div class="chip" style="--c:#ff9a2e"><u></u>Карамельный</div>
-      <div class="chip" style="--c:#ffd02e"><u></u>Сырный</div>
-      <div class="chip" style="--c:#ff7a1a"><u></u>Апельсиновый</div>
-      <div class="chip wide" style="--c:#f3e46a"><u></u>Карамельно-банановый</div>
-    </div>
-  </div>
+  <!-- демо-переключалка -->
+  <nav class="dock" id="dock" aria-label="Переключение экранов (демо)">
+    <button class="tab" data-go="1">1. Напитки</button>
+    <button class="tab" data-go="2">2. Попкорн</button>
+    <button class="tab" data-go="3">3. Начос и снеки</button>
+    <button class="tab" data-go="4">4. Пиво 18+</button>
+    <button class="tab" data-go="5">5. Вода и соки</button>
+    <span class="sep"></span>
+    <button class="hide" id="hide" title="Скрыть панель (H)" aria-label="Скрыть панель">×</button>
+  </nav>
+  <button class="reveal" id="reveal" title="Показать панель (H)" aria-label="Показать панель"></button>
 </div>
 <script>
 (function(){
+  var screens=[].slice.call(document.querySelectorAll('.screen'));
+  var tabs=[].slice.call(document.querySelectorAll('.tab'));
+  var dock=document.getElementById('dock');
   var v=document.getElementById('v');
+  var cur=0;
   v.muted=true;
-  v.play().catch(function(){});
-  v.addEventListener('canplay',function(){ if(v.paused) v.play().catch(function(){}); });
+  v.addEventListener('canplay',function(){ if(cur===1&&v.paused) v.play().catch(function(){}); });
 
-  // delicate warm dust
+  function show(i,silent){
+    i=((i%5)+5)%5; cur=i;
+    screens.forEach(function(s,k){ s.classList.toggle('on',k===i); });
+    tabs.forEach(function(t,k){ t.classList.toggle('on',k===i); });
+    if(i===1){ v.play().catch(function(){}); } else { v.pause(); }
+    if(!silent){ try{ history.replaceState(null,'','#'+(i+1)); }catch(e){ location.hash='#'+(i+1); } }
+  }
+  function fromHash(){
+    var m=/^#([1-5])$/.exec(location.hash);
+    show(m?(+m[1]-1):0,true);
+  }
+  tabs.forEach(function(t){ t.addEventListener('click',function(){ show(+t.getAttribute('data-go')-1); t.blur(); }); });
+  function toggleDock(force){
+    var off = (typeof force==='boolean') ? force : !dock.classList.contains('off');
+    dock.classList.toggle('off',off);
+  }
+  document.getElementById('hide').addEventListener('click',function(){ toggleDock(true); });
+  document.getElementById('reveal').addEventListener('click',function(){ toggleDock(false); });
+  addEventListener('keydown',function(e){
+    if(e.ctrlKey||e.metaKey||e.altKey) return;
+    var k=e.key;
+    if(k==='ArrowRight'||k==='PageDown'){ show(cur+1); e.preventDefault(); }
+    else if(k==='ArrowLeft'||k==='PageUp'){ show(cur-1); e.preventDefault(); }
+    else if(/^[1-5]$/.test(k)){ show(+k-1); }
+    else if(k==='h'||k==='H'||k==='р'||k==='Р'){ toggleDock(); }
+  });
+  addEventListener('hashchange',fromHash);
+  fromHash();
+
+  // delicate warm dust (left half)
   var dc=document.getElementById('dust'), dx=dc.getContext('2d'), P=[];
   function resize(){
     var r=dc.getBoundingClientRect(), s=Math.min(window.devicePixelRatio||1,2);
