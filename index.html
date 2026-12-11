@@ -74,9 +74,16 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   -webkit-mask-image:linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%);
   mask-image:linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%);
 }
-.s1 .prod{left:24.3cqw}
-.s1 .prod img{width:46.6cqw;height:auto;margin-bottom:3cqh}
+.s1 .hero{width:50cqw}
 .s1 .plinth{left:24.3cqw;width:46cqw}
+.s1 .hero video{
+  left:.78125cqw;top:38.5185cqh;bottom:auto;width:48.5625cqw;height:auto;aspect-ratio:5/3;transform:none;object-fit:contain;
+  -webkit-mask-image:linear-gradient(to right,transparent 0%,#000 1.4%,#000 98.6%,transparent 100%),linear-gradient(to bottom,transparent 0%,#000 2%,#000 96%,transparent 100%);
+  mask-image:linear-gradient(to right,transparent 0%,#000 1.4%,#000 98.6%,transparent 100%),linear-gradient(to bottom,transparent 0%,#000 2%,#000 96%,transparent 100%);
+  -webkit-mask-composite:source-in;mask-composite:intersect;
+}
+/* на экране 1 свечение статично: фон под видео запечён с тем же состоянием */
+.stage.still .halo{animation:none;opacity:.85;transform:translate(-50%,-50%) scale(1)}
 .s3 .hero{width:56.3cqw}
 .s3 .panel{left:55.6cqw}
 .s3 .hero video{
@@ -246,7 +253,7 @@ h1.sweep::after{
 
   <!-- 1. НАПИТКИ -->
   <section class="screen s1" data-n="1">
-    <div class="hero"><div class="plinth"></div><div class="prod"><img src="assets/drinks_milkis.webp?v=1" alt=""></div></div>
+    <div class="hero"><div class="plinth"></div><video id="vd" src="media/drinks.mp4?v=1" autoplay loop muted playsinline preload="auto"></video></div>
     <div class="panel">
       <h1 class="sweep" style="--d:0s">НАПИТКИ</h1>
       <div class="grp">Кола · Пепси · Фанта · Спрайт</div>
@@ -380,6 +387,9 @@ h1.sweep::after{
   var vn=document.getElementById('vn');
   vn.muted=true;
   vn.addEventListener('canplay',function(){ if(cur===2&&vn.paused) vn.play().catch(function(){}); });
+  var vd=document.getElementById('vd');
+  vd.muted=true;
+  var stage=document.getElementById('stage');
   var cur=0;
   v.muted=true;
   v.addEventListener('canplay',function(){ if(cur===1&&v.paused) v.play().catch(function(){}); });
@@ -390,6 +400,8 @@ h1.sweep::after{
     tabs.forEach(function(t,k){ t.classList.toggle('on',k===i); });
     if(i===1){ v.play().catch(function(){}); } else { v.pause(); }
     if(i===2){ vn.play().catch(function(){}); } else { vn.pause(); }
+    stage.classList.toggle('still',i===0);
+    if(i===0){ try{ vd.currentTime=0; }catch(e){} vd.play().catch(function(){}); } else { vd.pause(); }
     if(!silent){ try{ history.replaceState(null,'','#'+(i+1)); }catch(e){ location.hash='#'+(i+1); } }
   }
   function fromHash(){
