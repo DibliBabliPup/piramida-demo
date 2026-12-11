@@ -45,11 +45,10 @@ body{display:grid;place-items:center}
   pointer-events:none;
 }
 @keyframes breathe{0%,100%{opacity:.7;transform:translate(-50%,-50%) scale(.96)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}}
-.hero canvas,.hero img.poster{
+.hero video{
   position:absolute;left:50%;top:0;height:100%;width:auto;transform:translateX(-50%);
   display:block;
 }
-.hero video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .floor{
   position:absolute;left:50%;bottom:-2.2cqh;width:40cqw;height:6cqh;transform:translateX(-50%);
   background:radial-gradient(ellipse at center, rgba(255,200,80,.30) 0%, rgba(255,190,60,.10) 45%, rgba(255,190,60,0) 72%);
@@ -139,9 +138,7 @@ h1.sweep::after{
 
   <div class="hero">
     <div class="halo"></div>
-    <video id="v" src="media/popkorn.mp4" autoplay loop muted playsinline preload="auto"></video>
-    <canvas class="poster" id="poster"></canvas>
-    <canvas id="key"></canvas>
+    <video id="v" src="media/popkorn.webm" poster="media/popkorn_poster.png" autoplay loop muted playsinline></video>
     <div class="floor"></div>
   </div>
   <canvas class="dust" id="dust"></canvas>
@@ -176,84 +173,9 @@ h1.sweep::after{
 </div>
 <script>
 (function(){
-  var v=document.getElementById('v'), c=document.getElementById('key'), poster=document.getElementById('poster');
-  var ctx=c.getContext('2d',{willReadFrequently:true});
-  var off=document.createElement('canvas'), octx=off.getContext('2d',{willReadFrequently:true});
-  var LO=7, HI=34, FEATHER=0.16; // key thresholds, side feather fraction
-  var fade=null, W=0, H=0;
-
-  function setup(w,h){
-    if(w===W&&h===H) return;
-    W=w;H=h;c.width=w;c.height=h;off.width=w;off.height=h;
-    fade=new Float32Array(w);
-    var f=Math.round(w*FEATHER);
-    for(var x=0;x<w;x++){
-      var d=Math.min(x,w-1-x);
-      var t=d<f?d/f:1;
-      fade[x]=t*t*(3-2*t);
-    }
-  }
-  function keyInto(src, dstCanvas){
-    // src: canvas or image already drawn into off
-    var img=octx.getImageData(0,0,W,H), d=img.data;
-    for(var y=0,p=0;y<H;y++){
-      for(var x=0;x<W;x++,p+=4){
-        var r=d[p],g=d[p+1],b=d[p+2];
-        var m=r>g?(r>b?r:b):(g>b?g:b);
-        var a=(m-LO)/(HI-LO); a=a<0?0:a>1?1:a;
-        a=a*a*(3-2*a);
-        a*=fade[x];
-        if(a<=0){d[p+3]=0;continue;}
-        if(a<1){ // un-premultiply from black so edges keep colour
-          var k=1/Math.max(a,.25);
-          d[p]=Math.min(255,r*k); d[p+1]=Math.min(255,g*k); d[p+2]=Math.min(255,b*k);
-        }
-        d[p+3]=Math.round(a*255);
-      }
-    }
-    dstCanvas.getContext('2d').putImageData(img,0,0);
-  }
-  // poster
-  var pim=new Image();
-  pim.onload=function(){
-    setup(pim.naturalWidth,pim.naturalHeight);
-    octx.drawImage(pim,0,0);
-    poster.width=W;poster.height=H;
-    keyInto(null,poster);
-    poster.dataset.keyed='1';
-  };
-  pim.src='media/popkorn_poster.png';
-
-  var shown=false;
-  function frame(){
-    if(v.readyState>=2 && v.videoWidth){
-      setup(v.videoWidth,v.videoHeight);
-      octx.drawImage(v,0,0,W,H);
-      var img=octx.getImageData(0,0,W,H), d=img.data;
-      for(var y=0,p=0;y<H;y++){
-        for(var x=0;x<W;x++,p+=4){
-          var r=d[p],g=d[p+1],b=d[p+2];
-          var m=r>g?(r>b?r:b):(g>b?g:b);
-          var a=(m-LO)/(HI-LO); a=a<0?0:a>1?1:a;
-          a=a*a*(3-2*a);
-          a*=fade[x];
-          if(a<=0){d[p+3]=0;continue;}
-          if(a<1){
-            var k=1/Math.max(a,.25);
-            d[p]=Math.min(255,r*k); d[p+1]=Math.min(255,g*k); d[p+2]=Math.min(255,b*k);
-          }
-          d[p+3]=Math.round(a*255);
-        }
-      }
-      ctx.putImageData(img,0,0);
-      if(!shown){shown=true;poster.style.display='none';}
-    }
-    if(v.paused){v.play().catch(function(){});}
-    if('requestVideoFrameCallback' in v) v.requestVideoFrameCallback(frame); else requestAnimationFrame(frame);
-  }
+  var v=document.getElementById('v');
   v.muted=true;
   v.play().catch(function(){});
-  frame();
 
   // delicate warm dust
   var dc=document.getElementById('dust'), dx=dc.getContext('2d'), P=[];
