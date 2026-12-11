@@ -74,7 +74,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   -webkit-mask-image:linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%);
   mask-image:linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%);
 }
-.s1 .prod img{width:47cqw;height:auto;margin-bottom:6cqh}
+.s1 .prod{left:24.3cqw}
+.s1 .prod img{width:46.6cqw;height:auto;margin-bottom:3cqh}
+.s1 .plinth{left:24.3cqw;width:46cqw}
 .s3 .hero{width:56.3cqw}
 .s3 .panel{left:55.6cqw}
 .s3 .hero video{
@@ -133,6 +135,14 @@ h1{
 /* экран 1 */
 .s1 .plate{--ph:11cqh;--fs:3cqw;--fp:3.4cqw}
 .s1 .list{--g:1.5cqh}
+/* экран 1: три группы, шесть плашек */
+.s1 .panel{top:3.5cqh;bottom:9.5cqh}
+.s1 h1{font-size:5.6cqw}
+.s1 .grp{font-size:1.95cqw;margin-top:2.2cqh;padding-bottom:.9cqh}
+.s1 .grp:first-of-type{margin-top:2.2cqh}
+.s1 .grp+.list{margin-top:1.2cqh}
+.s1 .plate{--ph:8.3cqh;--fs:2.6cqw;--fp:3cqw}
+.s1 .list{--g:1.1cqh}
 /* экран 2 */
 .s2 .plate{--ph:8.6cqh;--fs:2.75cqw;--fp:3.15cqw}
 .s2 .list{--mt:3.2cqh}
@@ -155,7 +165,7 @@ h1{
 .s4 .plate{--ph:10cqh;--fs:2.7cqw;--fp:3.1cqw}
 .s4 .list{--g:1.5cqh;--mt:3.4cqh}
 /* экран 5 */
-.s5 .plate{--ph:7.4cqh;--fs:1.4cqw;--fp:1.75cqw;padding:0 1.2cqw 0 1.4cqw;column-gap:1cqw;border-radius:1cqw}
+.s5 .plate{--ph:7.4cqh;--fs:1.24cqw;--fp:1.75cqw;padding:0 1.1cqw 0 1.3cqw;column-gap:.8cqw;border-radius:1cqw}
 .s5 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2cqh 1.1cqw;margin-top:1.4cqh}
 .s5 .grp{font-size:1.75cqw;margin-top:2.2cqh;padding-bottom:.9cqh}
 .s5 .grp:first-of-type{margin-top:2.4cqh}
@@ -236,7 +246,7 @@ h1.sweep::after{
 
   <!-- 1. НАПИТКИ -->
   <section class="screen s1" data-n="1">
-    <div class="hero"><div class="plinth"></div><div class="prod"><img src="assets/drinks_chinese.webp" alt=""></div></div>
+    <div class="hero"><div class="plinth"></div><div class="prod"><img src="assets/drinks_milkis.webp?v=1" alt=""></div></div>
     <div class="panel">
       <h1 class="sweep" style="--d:0s">НАПИТКИ</h1>
       <div class="grp">Кола · Пепси · Фанта · Спрайт</div>
@@ -244,10 +254,15 @@ h1.sweep::after{
         <div class="plate sweep" style="--d:.5s"><span class="n">0,3 л</span><span class="p">150 ₽</span></div>
         <div class="plate sweep" style="--d:.8s"><span class="n">0,5 л</span><span class="p">200 ₽</span></div>
       </div>
+      <div class="grp">Милкис</div>
+      <div class="list">
+        <div class="plate sweep" style="--d:1.1s"><span class="n">0,25 л</span><span class="p">140 ₽</span></div>
+        <div class="plate sweep" style="--d:1.4s"><span class="n">0,5 л</span><span class="p">200 ₽</span></div>
+      </div>
       <div class="grp">Кола в стакане</div>
       <div class="list">
-        <div class="plate sweep" style="--d:1.1s"><span class="n">0,5 л</span><span class="p">190 ₽</span></div>
-        <div class="plate sweep" style="--d:1.4s"><span class="n">0,8 л</span><span class="p">230 ₽</span></div>
+        <div class="plate sweep" style="--d:1.7s"><span class="n">0,5 л</span><span class="p">190 ₽</span></div>
+        <div class="plate sweep" style="--d:2s"><span class="n">0,8 л</span><span class="p">230 ₽</span></div>
       </div>
     </div>
   </section>
@@ -323,15 +338,15 @@ h1.sweep::after{
       <div class="grid">
         <div class="plate sweep" style="--d:.4s"><span class="n">Аква Минерале</span><span class="p">150 ₽</span></div>
         <div class="plate sweep" style="--d:.55s"><span class="n">Малки</span><span class="p">140 ₽</span></div>
-        <div class="plate sweep" style="--d:.7s"><span class="n">Фреш</span><span class="p">170 ₽</span></div>
-        <div class="plate sweep" style="--d:.85s"><span class="n">Актив</span><span class="p">170 ₽</span></div>
+        <div class="plate sweep" style="--d:.7s"><span class="n">Аква Фреш</span><span class="p">170 ₽</span></div>
+        <div class="plate sweep" style="--d:.85s"><span class="n">Аква Актив</span><span class="p">170 ₽</span></div>
       </div>
       <div class="grp">Соки, морсы и чай</div>
       <div class="grid">
         <div class="plate sweep" style="--d:1s"><span class="n">Сок 0,2 л</span><span class="p">130 ₽</span></div>
-        <div class="plate sweep" style="--d:1.15s"><span class="n">Морс 0,5 л</span><span class="p">190 ₽</span></div>
-        <div class="plate sweep" style="--d:1.3s"><span class="n">Палпи</span><span class="p">190 ₽</span></div>
-        <div class="plate sweep" style="--d:1.45s"><span class="n">Чай Липтон</span><span class="p">210 ₽</span></div>
+        <div class="plate sweep" style="--d:1.15s"><span class="n">Морс в ассортименте 0,5 л</span><span class="p">190 ₽</span></div>
+        <div class="plate sweep" style="--d:1.3s"><span class="n">Палпи 0,5 л</span><span class="p">190 ₽</span></div>
+        <div class="plate sweep" style="--d:1.45s"><span class="n">Чай Липтон 0,5 л</span><span class="p">210 ₽</span></div>
       </div>
       <div class="grp">Энергетические напитки</div>
       <div class="grid">
