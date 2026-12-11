@@ -75,6 +75,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   mask-image:linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%);
 }
 .s1 .prod img{width:47cqw;height:auto;margin-bottom:6cqh}
+.s3 .hero video{
+  left:50%;top:auto;bottom:0;width:47.9167cqw;height:auto;
+  -webkit-mask-image:linear-gradient(to right, transparent 0%, #000 2.2%, #000 97.8%, transparent 100%);
+  mask-image:linear-gradient(to right, transparent 0%, #000 2.2%, #000 97.8%, transparent 100%);
+}
 .s3 .prod img{width:45cqw;height:auto;margin-bottom:5cqh}
 .s4 .prod{gap:.5cqw}
 .s4 .prod img.b{height:51cqh;width:auto}
@@ -270,7 +275,7 @@ h1.sweep::after{
 
   <!-- 3. НАЧОС И СНЕКИ -->
   <section class="screen s3" data-n="3">
-    <div class="hero"><div class="plinth"></div><div class="prod"><img src="assets/nachos_snacks.webp" alt=""></div></div>
+    <div class="hero"><video id="vn" src="media/nachos.mp4?v=1" poster="media/nachos_poster.jpg?v=1" autoplay loop muted playsinline preload="auto"></video></div>
     <div class="panel">
       <h1 class="sweep" style="--d:0s">НАЧОС И СНЕКИ</h1>
       <div class="list">
@@ -355,6 +360,9 @@ h1.sweep::after{
   var tabs=[].slice.call(document.querySelectorAll('.tab'));
   var dock=document.getElementById('dock');
   var v=document.getElementById('v');
+  var vn=document.getElementById('vn');
+  vn.muted=true;
+  vn.addEventListener('canplay',function(){ if(cur===2&&vn.paused) vn.play().catch(function(){}); });
   var cur=0;
   v.muted=true;
   v.addEventListener('canplay',function(){ if(cur===1&&v.paused) v.play().catch(function(){}); });
@@ -364,6 +372,7 @@ h1.sweep::after{
     screens.forEach(function(s,k){ s.classList.toggle('on',k===i); });
     tabs.forEach(function(t,k){ t.classList.toggle('on',k===i); });
     if(i===1){ v.play().catch(function(){}); } else { v.pause(); }
+    if(i===2){ vn.play().catch(function(){}); } else { vn.pause(); }
     if(!silent){ try{ history.replaceState(null,'','#'+(i+1)); }catch(e){ location.hash='#'+(i+1); } }
   }
   function fromHash(){
