@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>Пирамида — 5 экранов (Style 2)</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#120526;color:#fff;font-family:system-ui,-apple-system,sans-serif;height:100vh;display:flex;flex-direction:column}
+  nav{display:flex;gap:8px;padding:10px 16px;background:#1b0838;border-bottom:1px solid rgba(255,210,63,.25);flex-wrap:wrap;align-items:center}
+  nav span{color:#ffd23f;font-weight:700;margin-right:12px;font-size:14px;letter-spacing:.05em}
+  button{background:#280e52;color:#fff;border:1px solid rgba(255,210,63,.4);padding:7px 14px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600}
+  button.active,button:hover{background:#ffd23f;color:#170733}
+  .stage{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:8px}
+  iframe{width:1920px;height:1080px;border:0;transform-origin:center center;background:#160730;box-shadow:0 12px 48px rgba(0,0,0,.6)}
+</style></head><body>
+<nav>
+  <span>ПИРАМИДА · ЭКРАНЫ</span>
+  <button class="active" onclick="openScreen('01_napitki.html',this)">1. Напитки</button>
+  <button onclick="openScreen('02_popkorn.html',this)">2. Попкорн</button>
+  <button onclick="openScreen('03_nachos_sneki.html',this)">3. Начос и снеки</button>
+  <button onclick="openScreen('04_pivo.html',this)">4. Пиво 18+</button>
+  <button onclick="openScreen('05_voda_soki_energetiki.html',this)">5. Вода и энергетики</button>
+</nav>
+<div class="stage" id="stage"><iframe id="f" src="02_popkorn.html"></iframe></div>
+<script>
+  const f=document.getElementById('f'), s=document.getElementById('stage');
+  document.querySelectorAll('nav button')[1].classList.add('active');
+  document.querySelectorAll('nav button')[0].classList.remove('active');
+  function openScreen(src,btn){
+    f.src=src;
+    document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  function fit(){
+    const k=Math.min((s.clientWidth-16)/1920,(s.clientHeight-16)/1080);
+    f.style.transform='scale('+k+')';
+  }
+  window.addEventListener('resize',fit); fit();
+</script></body></html>
