@@ -48,6 +48,8 @@ body{display:grid;place-items:center}
 .hero video{
   position:absolute;left:50%;top:0;height:100%;width:auto;transform:translateX(-50%);
   display:block;
+  -webkit-mask-image:linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  mask-image:linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%);
 }
 .floor{
   position:absolute;left:50%;bottom:-2.2cqh;width:40cqw;height:6cqh;transform:translateX(-50%);
@@ -138,7 +140,7 @@ h1.sweep::after{
 
   <div class="hero">
     <div class="halo"></div>
-    <video id="v" src="media/popkorn.webm" poster="media/popkorn_poster.png" autoplay loop muted playsinline></video>
+    <video id="v" src="media/popkorn.mp4?v=3" poster="media/popkorn_poster.jpg?v=3" autoplay loop muted playsinline preload="auto"></video>
     <div class="floor"></div>
   </div>
   <canvas class="dust" id="dust"></canvas>
@@ -176,6 +178,7 @@ h1.sweep::after{
   var v=document.getElementById('v');
   v.muted=true;
   v.play().catch(function(){});
+  v.addEventListener('canplay',function(){ if(v.paused) v.play().catch(function(){}); });
 
   // delicate warm dust
   var dc=document.getElementById('dust'), dx=dc.getContext('2d'), P=[];
