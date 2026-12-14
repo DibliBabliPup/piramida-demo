@@ -253,7 +253,7 @@ h1.sweep::after{
 
   <!-- 1. НАПИТКИ -->
   <section class="screen s1" data-n="1">
-    <div class="hero"><div class="plinth"></div><video id="vd" src="media/drinks.mp4?v=3" autoplay loop muted playsinline preload="auto"></video></div>
+    <div class="hero"><div class="plinth"></div><video id="vd" src="media/drinks.mp4?v=4" muted playsinline preload="auto"></video></div>
     <div class="panel">
       <h1 class="sweep" style="--d:0s">НАПИТКИ</h1>
       <div class="grp">Кола · Пепси · Фанта · Спрайт</div>
@@ -276,7 +276,7 @@ h1.sweep::after{
 
   <!-- 2. ПОПКОРН -->
   <section class="screen s2" data-n="2">
-    <div class="hero"><video id="v" src="media/popkorn.mp4?v=4" poster="media/popkorn_poster.jpg?v=4" loop muted playsinline preload="auto"></video></div>
+    <div class="hero"><video id="v" src="media/popkorn.mp4?v=5" poster="media/popkorn_poster.jpg?v=4" muted playsinline preload="auto"></video></div>
     <div class="panel">
       <h1 class="sweep" style="--d:0s">ПОПКОРН</h1>
       <div class="list">
@@ -299,7 +299,7 @@ h1.sweep::after{
 
   <!-- 3. НАЧОС И СНЕКИ -->
   <section class="screen s3" data-n="3">
-    <div class="hero"><video id="vn" src="media/nachos.mp4?v=2" poster="media/nachos_poster.jpg?v=2" autoplay loop muted playsinline preload="auto"></video></div>
+    <div class="hero"><video id="vn" src="media/nachos.mp4?v=3" poster="media/nachos_poster.jpg?v=2" muted playsinline preload="auto"></video></div>
     <div class="panel">
       <h1 class="sweep" style="--d:0s">НАЧОС И СНЕКИ</h1>
       <div class="list">
@@ -385,23 +385,76 @@ h1.sweep::after{
   var dock=document.getElementById('dock');
   var v=document.getElementById('v');
   var vn=document.getElementById('vn');
-  vn.muted=true;
-  vn.addEventListener('canplay',function(){ if(cur===2&&vn.paused) vn.play().catch(function(){}); });
   var vd=document.getElementById('vd');
-  vd.muted=true;
   var stage=document.getElementById('stage');
   var cur=0;
-  v.muted=true;
-  v.addEventListener('canplay',function(){ if(cur===1&&v.paused) v.play().catch(function(){}); });
+  v.muted=true; vn.muted=true; vd.muted=true;
+
+  /* ---------- сценарий роликов: анимация один раз -> стоп-кадр -> снова ----------
+     Попкорн и начос: ролик сам заканчивается на стоп-кадре (первый и последний кадр одинаковы,
+     летящих частиц на нём нет), по окончании ждём HOLD_SECONDS и запускаем с начала.
+     Напитки: ставим на паузу на кадре, где стоят все 6 бутылок, держим HOLD_SECONDS,
+     продолжаем (бутылки уходят вниз) и сразу по кругу. */
+  var HOLD_SECONDS = 15;
+  var DRINKS_HOLD_AT = 107.5/24;   // кадр 107 из 142 при 24 к/с ~ 4,48 с
+  var scene = {gen:0, timer:0, raf:0};
+  function playSafe(x){ try{ var p=x.play(); if(p&&p.catch) p.catch(function(){}); }catch(e){} }
+  function rewind(x){ try{ x.currentTime=0; }catch(e){} }
+  function later(ms,g,fn){
+    clearTimeout(scene.timer);
+    scene.timer=setTimeout(function(){ if(g===scene.gen) fn(); },ms);
+  }
+  function stopScene(){
+    scene.gen++;
+    clearTimeout(scene.timer); scene.timer=0;
+    if(scene.raf){ cancelAnimationFrame(scene.raf); scene.raf=0; }
+    [v,vn,vd].forEach(function(x){ x.onended=null; x.ontimeupdate=null; x.pause(); });
+  }
+  // попкорн / начос
+  function runOnce(x,g){
+    var waiting=false;
+    function begin(){ if(g!==scene.gen) return; waiting=false; rewind(x); playSafe(x); }
+    function finished(){ if(g!==scene.gen||waiting) return; waiting=true; later(HOLD_SECONDS*1000,g,begin); }
+    x.onended=finished;
+    x.ontimeupdate=function(){ if(x.duration && x.currentTime>=x.duration-0.02) finished(); };
+    begin();
+  }
+  // напитки
+  function runDrinks(g){
+    var x=vd, phase='in';
+    function begin(){ if(g!==scene.gen) return; phase='in'; rewind(x); playSafe(x); watch(); }
+    function hold(){
+      phase='hold'; x.pause();
+      try{ x.currentTime=DRINKS_HOLD_AT; }catch(e){}
+      later(HOLD_SECONDS*1000,g,function(){ phase='out'; playSafe(x); });
+    }
+    function check(t){
+      if(g!==scene.gen||phase!=='in') return;
+      if(t>=DRINKS_HOLD_AT-0.02 && t<DRINKS_HOLD_AT+1) hold();
+    }
+    function watch(){
+      if(x.requestVideoFrameCallback){
+        (function cb(now,meta){ if(g!==scene.gen||phase!=='in') return; check(meta&&meta.mediaTime!=null?meta.mediaTime:x.currentTime); if(phase==='in') x.requestVideoFrameCallback(cb); })(0,null);
+      } else {
+        (function tick(){ if(g!==scene.gen||phase!=='in') return; check(x.currentTime); if(phase==='in') scene.raf=requestAnimationFrame(tick); })();
+      }
+    }
+    x.ontimeupdate=function(){ check(x.currentTime); };
+    x.onended=function(){ begin(); };
+    begin();
+  }
+  function startScene(i){
+    stopScene();
+    var g=scene.gen;
+    if(i===0) runDrinks(g); else if(i===1) runOnce(v,g); else if(i===2) runOnce(vn,g);
+  }
 
   function show(i,silent){
     i=((i%5)+5)%5; cur=i;
     screens.forEach(function(s,k){ s.classList.toggle('on',k===i); });
     tabs.forEach(function(t,k){ t.classList.toggle('on',k===i); });
-    if(i===1){ v.play().catch(function(){}); } else { v.pause(); }
-    if(i===2){ vn.play().catch(function(){}); } else { vn.pause(); }
     stage.classList.toggle('still',i===0);
-    if(i===0){ try{ vd.currentTime=0; }catch(e){} vd.play().catch(function(){}); } else { vd.pause(); }
+    startScene(i);
     if(!silent){ try{ history.replaceState(null,'','#'+(i+1)); }catch(e){ location.hash='#'+(i+1); } }
   }
   function fromHash(){
