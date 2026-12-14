@@ -253,7 +253,7 @@ h1.sweep::after{
 
   <!-- 1. НАПИТКИ -->
   <section class="screen s1" data-n="1">
-    <div class="hero"><div class="plinth"></div><video id="vd" src="media/drinks.mp4?v=4" muted playsinline preload="auto"></video></div>
+    <div class="hero"><div class="plinth"></div><video id="vd" src="media/drinks.mp4?v=5" muted playsinline preload="auto"></video></div>
     <div class="panel">
       <h1 class="sweep" style="--d:0s">НАПИТКИ</h1>
       <div class="grp">Кола · Пепси · Фанта · Спрайт</div>
@@ -395,8 +395,9 @@ h1.sweep::after{
      летящих частиц на нём нет), по окончании ждём HOLD_SECONDS и запускаем с начала.
      Напитки: ставим на паузу на кадре, где стоят все 6 бутылок, держим HOLD_SECONDS,
      продолжаем (бутылки уходят вниз) и сразу по кругу. */
-  var HOLD_SECONDS = 15;
-  var DRINKS_HOLD_AT = 107.5/24;   // кадр 107 из 142 при 24 к/с ~ 4,48 с
+  var HOLD_SECONDS = 10;
+  var DRINKS_HOLD_FRAME = 107;      // кадр 107 из 142 (счёт с 0) при 24 к/с
+  var DRINKS_HOLD_AT = DRINKS_HOLD_FRAME/24;
   var scene = {gen:0, timer:0, raf:0};
   function playSafe(x){ try{ var p=x.play(); if(p&&p.catch) p.catch(function(){}); }catch(e){} }
   function rewind(x){ try{ x.currentTime=0; }catch(e){} }
@@ -425,12 +426,14 @@ h1.sweep::after{
     function begin(){ if(g!==scene.gen) return; phase='in'; rewind(x); playSafe(x); watch(); }
     function hold(){
       phase='hold'; x.pause();
-      try{ x.currentTime=DRINKS_HOLD_AT; }catch(e){}
+      /* без перемотки: раньше после паузы currentTime ставился в середину кадра 107,
+         но пауза срабатывала уже на кадре 108, и кадр откатывался назад (рывок у Милкиса) */
       later(HOLD_SECONDS*1000,g,function(){ phase='out'; playSafe(x); });
     }
     function check(t){
       if(g!==scene.gen||phase!=='in') return;
-      if(t>=DRINKS_HOLD_AT-0.02 && t<DRINKS_HOLD_AT+1) hold();
+      // пауза ровно на кадре 107: он показывается, пока mediaTime в [107/24, 108/24)
+      if(t>=DRINKS_HOLD_AT-0.004) hold();   // если кадр пропущен, встаём на следующем, без отката назад
     }
     function watch(){
       if(x.requestVideoFrameCallback){
