@@ -92,9 +92,12 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   mask-image:linear-gradient(to right, transparent 0%, #000 2.2%, #000 97.8%, transparent 100%);
 }
 .s3 .prod img{width:45cqw;height:auto;margin-bottom:5cqh}
-.s4 .prod{gap:.5cqw}
-.s4 .prod img.b{height:51cqh;width:auto}
-.s4 .prod img.c{height:47cqh;width:auto}
+.s4 .hero{width:50cqw}
+.s4 .hero video{
+  left:0;top:0;bottom:auto;height:100%;width:auto;transform:none;
+  -webkit-mask-image:linear-gradient(to right,#000 0%,#000 96%,transparent 100%);
+  mask-image:linear-gradient(to right,#000 0%,#000 96%,transparent 100%);
+}
 .s5 .prod{left:21.5cqw}
 .s5 .prod img{width:35cqw;height:auto;margin-bottom:4cqh}
 
@@ -317,13 +320,7 @@ h1.sweep::after{
 
   <!-- 4. ПИВО -->
   <section class="screen s4" data-n="4">
-    <div class="hero"><div class="plinth"></div><div class="prod">
-      <img class="c" src="assets/beer_01_bud_blue_can.webp" alt="">
-      <img class="b" src="assets/beer_02_kozel_gold_bottle.webp" alt="">
-      <img class="b" src="assets/beer_03_hoegaarden_cherry_bottle.webp" alt="">
-      <img class="b" src="assets/beer_04_hoegaarden_grapefruit_bottle.webp" alt="">
-      <img class="c" src="assets/beer_05_na_green_can.webp" alt="">
-    </div></div>
+    <div class="hero"><div class="plinth"></div><video id="vb" src="media/beer.mp4?v=1" muted playsinline preload="auto"></video></div>
     <div class="panel">
       <div class="titlerow"><h1 class="sweep" style="--d:0s">ПИВО</h1><span class="badge">18+</span></div>
       <div class="list">
@@ -386,9 +383,10 @@ h1.sweep::after{
   var v=document.getElementById('v');
   var vn=document.getElementById('vn');
   var vd=document.getElementById('vd');
+  var vb=document.getElementById('vb');
   var stage=document.getElementById('stage');
   var cur=0;
-  v.muted=true; vn.muted=true; vd.muted=true;
+  v.muted=true; vn.muted=true; vd.muted=true; vb.muted=true;
 
   /* ---------- сценарий роликов: анимация один раз -> стоп-кадр -> снова ----------
      Попкорн и начос: ролик сам заканчивается на стоп-кадре (первый и последний кадр одинаковы,
@@ -397,7 +395,7 @@ h1.sweep::after{
      продолжаем (бутылки уходят вниз) и сразу по кругу. */
   var HOLD_SECONDS = 10;
   var DRINKS_HOLD_FRAME = 107;      // кадр 107 из 142 (счёт с 0) при 24 к/с
-  var DRINKS_HOLD_AT = DRINKS_HOLD_FRAME/24;
+  var BEER_HOLD_FRAME = 88;         // пиво: кадр 88 из 144 (счёт с 0), весь ряд стоит чисто (кадры 80-95 одинаковы)
   var scene = {gen:0, timer:0, raf:0};
   function playSafe(x){ try{ var p=x.play(); if(p&&p.catch) p.catch(function(){}); }catch(e){} }
   function rewind(x){ try{ x.currentTime=0; }catch(e){} }
@@ -409,7 +407,7 @@ h1.sweep::after{
     scene.gen++;
     clearTimeout(scene.timer); scene.timer=0;
     if(scene.raf){ cancelAnimationFrame(scene.raf); scene.raf=0; }
-    [v,vn,vd].forEach(function(x){ x.onended=null; x.ontimeupdate=null; x.pause(); });
+    [v,vn,vd,vb].forEach(function(x){ x.onended=null; x.ontimeupdate=null; x.pause(); });
   }
   // попкорн / начос
   function runOnce(x,g){
@@ -420,9 +418,9 @@ h1.sweep::after{
     x.ontimeupdate=function(){ if(x.duration && x.currentTime>=x.duration-0.02) finished(); };
     begin();
   }
-  // напитки
-  function runDrinks(g){
-    var x=vd, phase='in';
+  // напитки и пиво: пауза на нужном кадре
+  function runHold(x,holdFrame,g){
+    var HOLD_AT=holdFrame/24, phase='in';
     function begin(){ if(g!==scene.gen) return; phase='in'; rewind(x); playSafe(x); watch(); }
     function hold(){
       phase='hold'; x.pause();
@@ -432,8 +430,8 @@ h1.sweep::after{
     }
     function check(t){
       if(g!==scene.gen||phase!=='in') return;
-      // пауза ровно на кадре 107: он показывается, пока mediaTime в [107/24, 108/24)
-      if(t>=DRINKS_HOLD_AT-0.004) hold();   // если кадр пропущен, встаём на следующем, без отката назад
+      // пауза ровно на нужном кадре: он показывается, пока mediaTime в [N/24, (N+1)/24)
+      if(t>=HOLD_AT-0.004) hold();   // если кадр пропущен, встаём на следующем, без отката назад
     }
     function watch(){
       if(x.requestVideoFrameCallback){
@@ -449,14 +447,14 @@ h1.sweep::after{
   function startScene(i){
     stopScene();
     var g=scene.gen;
-    if(i===0) runDrinks(g); else if(i===1) runOnce(v,g); else if(i===2) runOnce(vn,g);
+    if(i===0) runHold(vd,DRINKS_HOLD_FRAME,g); else if(i===3) runHold(vb,BEER_HOLD_FRAME,g); else if(i===1) runOnce(v,g); else if(i===2) runOnce(vn,g);
   }
 
   function show(i,silent){
     i=((i%5)+5)%5; cur=i;
     screens.forEach(function(s,k){ s.classList.toggle('on',k===i); });
     tabs.forEach(function(t,k){ t.classList.toggle('on',k===i); });
-    stage.classList.toggle('still',i===0);
+    stage.classList.toggle('still',i===0||i===3);
     startScene(i);
     if(!silent){ try{ history.replaceState(null,'','#'+(i+1)); }catch(e){ location.hash='#'+(i+1); } }
   }
